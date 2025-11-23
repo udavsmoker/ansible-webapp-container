@@ -1,0 +1,56 @@
+---
+- name: Install PostgreSQL and dependencies
+  apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+      - python3-psycopg2
+    state: present
+    update_cache: yes
+
+- name: Ensure PostgreSQL is running
+  service:
+    name: postgresql
+    state: started
+    enabled: yes
+
+- name: Create database
+  shell: |
+    sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname = '{{ db_name }}'" | grep -q 1 || sudo -u postgres psql -c "CREATE DATABASE {{ db_name }};"
+  args:
+    executable: /bin/bash
+  register: db_created
+  changed_when: "'CREATE DATABASE' in db_created.stdout"
+
+- name: Create database user
+  shell: |
+    sudo -u postgres psql -tc "SELECT 1 FROM pg_roles WHERE rolname = '{{ db_user }}'" | grep -q 1 || sudo -u postgres psql -c "CREATE USER {{ db_user }} WITH PASSWORD '{{ db_password }}';"
+  args:
+    executable: /bin/bash
+  register: user_created
+  changed_when: "'CREATE ROLE' in user_created.stdout"
+  no_log: true
+
+- name: Grant privileges to database user
+  shell: |
+    sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE {{ db_name }} TO {{ db_user }};"
+  args:
+    executable: /bin/bash
+
+- name: Grant schema permissions to database user
+  shell: |
+    sudo -u postgres psql -d {{ db_name }} -c "GRANT ALL ON SCHEMA public TO {{ db_user }}; GRANT CREATE ON SCHEMA public TO {{ db_user }};"
+  args:
+    executable: /bin/bash
+
+- name: Find PostgreSQL config file
+  shell: find /etc/postgresql -name postgresql.conf | head -1
+  register: pg_conf_path
+  changed_when: false
+
+- name: Configure PostgreSQL to allow connections
+  lineinfile:
+    path: "{{ pg_conf_path.stdout }}"
+    regexp: '^#?listen_addresses'
+    line: "listen_addresses = '*'"
+  notify: restart postgresql

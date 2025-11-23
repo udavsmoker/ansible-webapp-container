@@ -1,0 +1,7 @@
+---
+webapp_dir: /opt/webapp
+docker_image_name: flask-webapp
+docker_image_tag: latest
+container_name: flask-webapp-container
+webapp_port: 5000
+db_host: localhost

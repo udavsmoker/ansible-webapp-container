@@ -1,0 +1,27 @@
+# Git ignore file
+.vault_pass
+*.retry
+
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+.env.*
+.venv/
+venv/
+.Python
+pip-wheel-metadata/
+
+*.log
+*.tmp
+*.bak
+*~
+*.swp
+*.swo
+
+.vscode/
+.idea/
+.history/
+.DS_Store
+Thumbs.db

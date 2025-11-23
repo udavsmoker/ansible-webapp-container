@@ -1,0 +1,11 @@
+# This is a TEMPLATE file showing what variables should be encrypted in group_vars/all.yml
+# DO NOT commit this file - it's just for reference
+
+# Database Configuration
+db_name: webapp_db
+db_user: webapp_user
+db_password: SecurePassword123!
+
+# These variables are used by both database and webapp roles
+# After reviewing, you should encrypt group_vars/all.yml with these values using:
+# ansible-vault edit group_vars/all.yml

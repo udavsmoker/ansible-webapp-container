@@ -1,0 +1,11 @@
+---
+- name: Deploy Flask Web Application with PostgreSQL Database
+  hosts: webservers
+  become: yes
+  
+  roles:
+    - role: database
+      tags: database
+    
+    - role: webapp
+      tags: webapp

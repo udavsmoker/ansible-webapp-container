@@ -21,8 +21,9 @@ Prepare vault variables (only once):
 
 ```bash
 cp group_vars/all.yml.template group_vars/all.yml
-
-ansible-vault edit group_vars/all.yml                # set db_name, db_user, db_password
+nano group_vars/all.yml                # set db_name, db_user, db_password
+ansible-vault encrypt group_vars/all.yml
+ansible-vault edit group_vars/all.yml                # to edit in future
 ```
 
 Run the playbook:
